@@ -1,3 +1,9 @@
+v0.35 — Apps menu
+- Add InjectZ, Ted’s Video Tool, StereoMask for Mac and VM ReSizer links, matching the InjectZ Apps menu.
+- Launch installed apps; missing apps offer Download from GitHub, Navigate to it (remembered) and What is this app?
+- Add and remove custom shortcuts without deleting installed applications. Settings remain private and survive updates.
+- Update displayed/manual-check version to v0.35.
+
 v0.34 — Readable steps and focused music generation
 - Larger step headings, alternating subtle red/cyan section tints, more padding and spacing, including Step 1.
 - Five focused music starting styles plus description-only; optional era reference. Saved legacy styles remain available.

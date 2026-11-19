@@ -22,7 +22,7 @@ with tempfile.TemporaryDirectory() as td:
  assert main.title.text()=='Our trip' and main.sec.value()==11 and main.aspect.currentText()=='1:1' and not main.ana.isChecked() and main.bg=='#123456' and not main.caption_front
  assert main.files.item(0).checkState()==QtCore.Qt.Unchecked
  restoredphoto=next(main.files.item(i).data(QtCore.Qt.UserRole) for i in range(main.files.count()) if main.files.item(i).text()=='Mom.jpg');assert main.captions[restoredphoto]=='' and all(str(path.parent) in p for p in main.playlist())
- assert not main.project_dirty and len(main.menu.actions())==2 and main.project_music_style['era']=='1950s' and main.project_music_style['genre']=='Ragtime' and main.project_music_style['music_mode']=='instrumental'
+ assert not main.project_dirty and [a.text() for a in main.menu.actions()]==['File','Apps','Help'] and main.project_music_style['era']=='1950s' and main.project_music_style['genre']=='Ragtime' and main.project_music_style['music_mode']=='instrumental'
  main.title.setText('Edited')
  with patch.object(Q.QMessageBox,'question',return_value=Q.QMessageBox.Cancel):main.open_project(str(path))
  assert main.title.text()=='Edited'

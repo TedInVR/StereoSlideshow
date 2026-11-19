@@ -72,6 +72,8 @@ class Window(ProjectMixin,Q.QWidget):
         self.menu=Q.QMenuBar(self);self.menu.setNativeMenuBar(True);layout.setMenuBar(self.menu)
         file_menu=self.menu.addMenu('File')
         help_menu=self.menu.addMenu('Help')
+        from related_apps import AppsMenu
+        self.apps_menu=AppsMenu(self.menu,self)
         help_menu.addAction('Check for Updates…',self.check_for_updates)
         from automatic_updates import enabled,set_enabled,register_in_background
         automatic=help_menu.addAction('Automatically update while app is closed');automatic.setCheckable(True);automatic.setChecked(enabled(ROOT))
