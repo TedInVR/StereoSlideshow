@@ -15,7 +15,7 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
-      - run: ffmpeg -version
+      - run: sudo apt-get update -qq && sudo apt-get install -y ffmpeg libegl1 libopengl0
       - run: python -m pip install -r Development/requirements.txt
       - run: python -m compileall -q Development
       - run: python tests/test_music_mute.py
