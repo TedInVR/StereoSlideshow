@@ -22,9 +22,9 @@ with tempfile.TemporaryDirectory() as td:
  w.sec.setValue(2);w.pause.setValue(0);w.closing.setValue(0);w.title.setText('');w.files.item(2).setCheckState(QtCore.Qt.Unchecked)
  for _ in range(1000):
   qt.processEvents();QtTest.QTest.qWait(10)
-  plan,_=w.preview_for([str(photo1),str(clips[0]),str(clips[1]),str(photo2)],w.playlist(),w.timing_config())
-  if plan:break
- assert plan,'Duration probing did not finish'
+  if all(w.duration(str(p)) is not None for p in clips+[music]):break
+ plan,message=w.preview_for([str(photo1),str(clips[0]),str(clips[1]),str(photo2)],w.playlist(),w.timing_config())
+ assert plan,message
  outputs=[]
  with patch.object(app.QtGui.QDesktopServices,'openUrl',lambda url:outputs.append(url.toLocalFile()) or True):
   measurements=[]
