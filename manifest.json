@@ -1,7 +1,7 @@
 {
   "version": "0.36",
   "sha256": {
-    ".github/workflows/music-mute.yml": "80354b6b9bf2b119c63ac5ba3a99a5f3a06042898a8c1668ad8afd2272938726",
+    ".github/workflows/music-mute.yml": "4263c1cf8cd084504f054091907f4fe7dcaddc9f6aeba8b94cfb470e55677c2f",
     ".gitignore": "2d38dd32b2d056dcb19534b486718bc3ad0f3024e76c97d6dcad2553a5dc16e4",
     "Development/Artwork/Design_Notes.txt": "bad82e1a635eda5b7a7de16dde285846fa6b79efbfc9d49f53555c91d3cfa1fc",
     "Development/Artwork/StereoSlideshow_Source.png": "b634597f3bd76d4455353d74576dbfc8a828c2ff551db1af38066776bea40e5f",
@@ -9,7 +9,7 @@
     "Development/Release_Notes.txt": "5849c3237f83e1dffb68937cffdea42984edc87024390257562fd01084510ad8",
     "Development/User_Guide.html": "b513866c5313d632b05ccd67d5188bde088333e5d4bdc4e76c857b2b68e5e032",
     "Development/WINDOWS_README.md": "a8caf5c6d6f30584d692abe847619513dd99479f2e502d2d483349b82d40f8b3",
-    "Development/app.py": "20bc52abd37d7fb445ea05f6c10b509752a2d67b20395b73f97e12667c58eb70",
+    "Development/app.py": "266790eefd15177f2d3c81fc992eeaec246d1c338667bdeaf2ee00b485aa8991",
     "Development/app_bootstrap.py": "78600386954eb8036aa17c654537a2e2f1a1d84fecee66eccb862c0dc480614e",
     "Development/app_paths.py": "508af5b5dbdbb633f8ae61d925a6c6b90452c79b9e226f6655dc9672854e660c",
     "Development/audio_mute.py": "808a2f9cc307fa2229cf6c2731398c89bf432af0d6e138285d9f99747f14895b",

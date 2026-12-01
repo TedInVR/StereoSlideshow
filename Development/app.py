@@ -266,6 +266,11 @@ class Window(ProjectMixin,Q.QWidget):
     def set_selected_music_mute(self,muted):
         if self.worker and self.worker.isRunning():return
         count=mute_selected(self.files,muted)
+        for item in self.files.selectedItems():
+            path=item_path(item)
+            if Path(path).suffix.lower() in VIDEO_EXT:
+                if muted:self.music_muted_paths.add(path)
+                else:self.music_muted_paths.discard(path)
         if not count:self.status.setText('Select one or more video clips in Step 1 first.');return
         self.status.setText(('Background music muted' if muted else 'Background music restored')+f' for {count} selected video clip(s).'+(' All-clips mute is still enabled.' if self.mute_music_all.isChecked() else ''))
         self.project_changed()
