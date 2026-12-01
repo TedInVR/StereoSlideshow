@@ -127,7 +127,7 @@ class ProjectMixin:
         blockers=[QtCore.QSignalBlocker(getattr(self,name)) for name in CONTROLS]
         try:
             for name in CONTROLS:
-                widget=getattr(self,name);value=settings[name]
+                widget=getattr(self,name);value=settings.get(name,False)
                 if isinstance(widget,Q.QCheckBox):widget.setChecked(value)
                 elif isinstance(widget,Q.QComboBox):widget.setCurrentIndex(value)
                 elif isinstance(widget,Q.QDoubleSpinBox):widget.setValue(value)
