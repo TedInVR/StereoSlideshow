@@ -252,3 +252,6 @@ Larger headings and subtle alternating red/cyan panels separate the main steps. 
 
 ### v0.35: Apps menu
 Open InjectZ, Ted’s Video Tool, StereoMask for Mac and VM ReSizer from Apps. Missing apps offer a GitHub link, a remembered location picker and descriptions. Add or remove your own installed-app shortcuts; removal never deletes an app. See the User Guide.
+
+### v0.36: playlist muting during clips
+Fully mute background music during all video clips from Music playlist, or select clips in Step 1 and mute/restore their background music. Clip audio stays independent; choices are preserved in saved projects. See the User Guide.

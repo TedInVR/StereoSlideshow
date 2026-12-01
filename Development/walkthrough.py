@@ -1,4 +1,5 @@
 from pathlib import Path
+from clip_music import mark_clip,mute_selected,is_music_muted
 from PySide6 import QtCore, QtGui, QtWidgets as Q
 from engine import VIDEO_EXT
 from organizer import audio_item,label_audio,paths as audio_paths,move_selected,remove_selected
@@ -42,6 +43,8 @@ class Walkthrough(Q.QWizard):
         row=Q.QHBoxLayout();body.addRow(row)
         for label,fn in [('Add files…',self.pick),('Remove selected',self.remove),('Mute all clips',lambda:self.sound(False)),('Enable all clips',lambda:self.sound(True))]:
             b=Q.QPushButton(label);b.clicked.connect(fn);row.addWidget(b)
+        for label,muted in [('Mute background music for selected clips',True),('Restore background music for selected clips',False)]:
+            button=Q.QPushButton(label);button.clicked.connect(lambda _=False,m=muted:mute_selected(self.media,m));body.addRow(button)
         page.check=self.check_media
         page,body=self.add_step('3 of 6 — How should it look and move?','Photo timing applies to photos. Automatic fitting keeps full clips when the music has enough time.')
         for name,label in [('sec','Seconds per photo'),('end_mode','End video with'),('aspect','Frame shape per eye'),('res','Resolution'),('animation','Photo animation'),('drift','Pan distance (subtle mode)'),('backdrop','Photo background'),('layer_strength','3D layer separation'),('closing','Closing fade (seconds)')]:self.clone_field(body,name,label)
@@ -54,6 +57,7 @@ class Walkthrough(Q.QWizard):
         b=Q.QPushButton('Edit captions for these photos and videos…');b.clicked.connect(self.edit_captions);body.addRow(b)
         body.addRow(Q.QLabel('Captions are off unless enabled. Turning them off keeps the text for later. Use the main Captions section to fill from filenames.'))
         page,body=self.add_step('5 of 6 — Music and save location','Music loops automatically. Original clip sound is controlled by the checkboxes in Step 2.')
+        self.clone_check(body,'mute_music_all','Fully mute background music during all video clips')
         self.playlist=Q.QListWidget();self.playlist.setDragDropMode(Q.QAbstractItemView.InternalMove);self.playlist.setSelectionMode(Q.QAbstractItemView.ExtendedSelection);body.addRow('Music playlist — drag to reorder',self.playlist)
         for path in main.playlist():self.playlist.addItem(audio_item(path,main.duration(path)))
         row=Q.QHBoxLayout();body.addRow(row)
@@ -110,7 +114,7 @@ class Walkthrough(Q.QWizard):
             if ext in IMAGE|VIDEO_EXT and path not in existing:
                 item=Q.QListWidgetItem(Path(path).name);item.setData(QtCore.Qt.UserRole,path);item.setToolTip(path)
                 if ext in VIDEO_EXT:item.setFlags(item.flags()|QtCore.Qt.ItemIsUserCheckable);item.setCheckState(QtCore.Qt.Unchecked if path in self.main.muted_paths else QtCore.Qt.Checked)
-                self.media.addItem(item);existing.add(path)
+                mark_clip(item,path in self.main.music_muted_paths);self.media.addItem(item);existing.add(path)
             elif ext in AUDIO:self.playlist.addItem(audio_item(path,self.main.duration(path)))
             elif path not in existing:skipped.append(Path(path).name)
         self.main.queue_probe([path_of(self.media.item(i)) for i in range(self.media.count())]+audio_paths(self.playlist))
@@ -157,7 +161,8 @@ class Walkthrough(Q.QWizard):
         for i,path in enumerate(paths):
             video=Path(path).suffix.lower() in VIDEO_EXT;item=self.media.item(i)
             sound=' — sound on' if video and self.controls['video_sound'].isChecked() and item.checkState()==QtCore.Qt.Checked else ' — muted' if video else ''
-            lines.append(f'{i+1}. {Path(path).name}{sound}')
+            music=' — background music muted' if video and (self.controls['mute_music_all'].isChecked() or is_music_muted(item)) else ''
+            lines.append(f'{i+1}. {Path(path).name}{sound}{music}')
             if self.captions.get(path,'').strip():lines.append('   Caption: '+self.captions[path].replace('\n',' / '))
         plan,calculation=self.main.preview_for(paths,audio_paths(self.playlist),self.timing_config())
         self.review.setPlainText(calculation+'\n\n'+'\n'.join(lines))

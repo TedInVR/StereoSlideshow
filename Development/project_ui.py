@@ -6,9 +6,10 @@ from app_paths import VERSION,ROOT
 from engine import VIDEO_EXT
 from music_generator import STYLE_KEYS
 from organizer import audio_item
+from clip_music import mark_clip,is_music_muted
 from project_bundle import EXT,ProjectCancelled,ProjectError,read_project,save_project,new_project_path
 
-CONTROLS=['title','sec','end_mode','fit_music','animation','drift','closing','pause','title_sec','motion','res','aspect','backdrop','layers','layer_strength','cross','video_half','video_cross','video_sound','sbs','ana','yt','out','source']
+CONTROLS=['mute_music_all','title','sec','end_mode','fit_music','animation','drift','closing','pause','title_sec','motion','res','aspect','backdrop','layers','layer_strength','cross','video_half','video_cross','video_sound','sbs','ana','yt','out','source']
 class ProjectWorker(QtCore.QThread):
     progress=QtCore.Signal(int,int,str);done=QtCore.Signal(str);failed=QtCore.Signal(str)
     def __init__(self,path,snapshot,parent):
@@ -52,7 +53,7 @@ class ProjectMixin:
             else:value=widget.text()
             settings[name]=value
         settings.update(captions_enabled=self.captions_enabled.isChecked(),music_style=self.project_music_style,bg=self.bg,fg=self.fg,caption_front=self.caption_front,manual_seconds=self.manual_seconds if self.fit_music.isChecked() else self.sec.value())
-        media=[{'path':self.files.item(i).data(QtCore.Qt.UserRole),'sound':self.files.item(i).checkState()!=QtCore.Qt.Unchecked} for i in range(self.files.count())]
+        media=[{'path':self.files.item(i).data(QtCore.Qt.UserRole),'sound':self.files.item(i).checkState()!=QtCore.Qt.Unchecked,'mute_music':is_music_muted(self.files.item(i))} for i in range(self.files.count())]
         captions={item['path']:self.captions.get(item['path'],'') for item in media}
         return dict(settings=settings,media=media,music=self.playlist(),captions=captions)
     def project_busy(self):
@@ -96,8 +97,9 @@ class ProjectMixin:
         return False
     def validate_project_settings(self,settings):
         for name in CONTROLS:
+            if name=='mute_music_all' and name not in settings:continue
             if name not in settings:raise ProjectError('The project is missing settings: '+name)
-            widget=getattr(self,name);value=settings[name]
+            widget=getattr(self,name);value=settings.get(name,False)
             if isinstance(widget,Q.QCheckBox):valid=isinstance(value,bool)
             elif isinstance(widget,Q.QComboBox):valid=isinstance(value,int) and not isinstance(value,bool) and 0<=value<widget.count()
             elif isinstance(widget,Q.QDoubleSpinBox):valid=isinstance(value,(int,float)) and math.isfinite(value) and widget.minimum()<=value<=widget.maximum()
@@ -132,13 +134,15 @@ class ProjectMixin:
                 else:widget.setText(value)
             self.project_music_style=dict(music_mode='instrumental',voice='No preference',language='English',topic='',lyrics='');self.project_music_style.update(settings.get('music_style',{}))
             self.captions_enabled.setChecked(settings.get('captions_enabled',False))
-            self.bg=settings['bg'];self.fg=settings['fg'];self.bgbutton.setText(self.bg);self.fgbutton.setText(self.fg);self.caption_front=settings['caption_front'];self.manual_seconds=settings['manual_seconds'];self.captions=data['captions'];self.muted_paths=set()
+            self.bg=settings['bg'];self.fg=settings['fg'];self.bgbutton.setText(self.bg);self.fgbutton.setText(self.fg);self.caption_front=settings['caption_front'];self.manual_seconds=settings['manual_seconds'];self.captions=data['captions'];self.muted_paths=set();self.music_muted_paths=set()
             self.files.clear()
             for record in data['media']:
                 source=record['resolved'];item=Q.QListWidgetItem(Path(source).name);item.setData(QtCore.Qt.UserRole,source);item.setToolTip(source)
                 if Path(source).suffix.lower() in VIDEO_EXT:
                     item.setFlags(item.flags()|QtCore.Qt.ItemIsUserCheckable);item.setCheckState(QtCore.Qt.Checked if record.get('sound',True) else QtCore.Qt.Unchecked)
                     if not record.get('sound',True):self.muted_paths.add(source)
+                mark_clip(item,record.get('mute_music',False))
+                if is_music_muted(item):self.music_muted_paths.add(source)
                 self.files.addItem(item)
             self.set_playlist([record['resolved'] for record in data['music']])
             self.sec.setEnabled(not self.fit_music.isChecked());self.out.setEnabled(not self.source.isChecked());self.describe_animation()

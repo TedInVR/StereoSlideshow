@@ -13,6 +13,7 @@ def item_path(item):
     return item.data(QtCore.Qt.UserRole)
 
 from app_paths import ROOT, SETTINGS, ICON, VERSION
+from clip_music import mark_clip,is_music_muted,mute_selected
 class Worker(QtCore.QThread):
     update=QtCore.Signal(int,str); done=QtCore.Signal(list); failed=QtCore.Signal(str,str)
     def __init__(self,images,audio,out,cfg):
@@ -67,7 +68,7 @@ class Window(ProjectMixin,Q.QWidget):
         super().__init__(); self.setWindowTitle('Stereo Slideshow — v'+VERSION); self.resize(1180,850); self.setAcceptDrops(True); self.worker=None
         try: saved=json.loads(SETTINGS.read_text())
         except Exception: saved={}
-        self.muted_paths=set(saved.get('muted_videos',[])); self.captions=saved.get('captions',{}); self.caption_front=saved.get('caption_front',True)
+        self.music_muted_paths=set(saved.get('music_muted_videos',[]));self.muted_paths=set(saved.get('muted_videos',[])); self.captions=saved.get('captions',{}); self.caption_front=saved.get('caption_front',True)
         layout=Q.QVBoxLayout(self)
         self.menu=Q.QMenuBar(self);self.menu.setNativeMenuBar(True);layout.setMenuBar(self.menu)
         file_menu=self.menu.addMenu('File')
@@ -111,6 +112,10 @@ class Window(ProjectMixin,Q.QWidget):
         caption_note=Q.QLabel('Off means no captions. Your caption text is kept, so switching this back on restores it.');caption_note.setWordWrap(True);groups['captions'].addRow(caption_note)
         for text,callback in [('Edit captions…',self.edit_captions),('Use photo / video names as captions…',self.caption_names)]:
             button=Q.QPushButton(text);button.clicked.connect(callback);groups['captions'].addRow(button)
+        for label,muted in [('Mute background music for selected clips',True),('Restore background music for selected clips',False)]:
+            button=Q.QPushButton(label);button.clicked.connect(lambda _=False,m=muted:self.set_selected_music_mute(m));left_layout.addWidget(button)
+        self.mute_music_all=Q.QCheckBox('Fully mute background music during all video clips');self.mute_music_all.setChecked(saved.get('mute_music_all',False));groups['music'].addRow(self.mute_music_all)
+        music_mute_note=Q.QLabel('This affects the music playlist only. Clip sound is controlled separately by the checked video rows. The all-clips option overrides individual choices without erasing them.');music_mute_note.setWordWrap(True);groups['music'].addRow(music_mute_note)
         self.audio='';self.music=Q.QLabel();self.music.setWordWrap(True);groups['music'].addRow(self.music)
         self.music_files=Q.QListWidget();self.music_files.setDragDropMode(Q.QAbstractItemView.InternalMove);self.music_files.setSelectionMode(Q.QAbstractItemView.ExtendedSelection);self.music_files.setFixedHeight(110);groups['music'].addRow(self.music_files)
         for path in saved.get('playlist',([saved['audio']] if saved.get('audio') else [])):self.music_files.addItem(audio_item(path))
@@ -258,6 +263,12 @@ class Window(ProjectMixin,Q.QWidget):
             except Exception:settings={}
             settings.update(captions=self.captions,caption_front=self.caption_front,captions_enabled=self.captions_enabled.isChecked())
             SETTINGS.parent.mkdir(parents=True,exist_ok=True);SETTINGS.write_text(json.dumps(settings,indent=2));self.project_changed()
+    def set_selected_music_mute(self,muted):
+        if self.worker and self.worker.isRunning():return
+        count=mute_selected(self.files,muted)
+        if not count:self.status.setText('Select one or more video clips in Step 1 first.');return
+        self.status.setText(('Background music muted' if muted else 'Background music restored')+f' for {count} selected video clip(s).'+(' All-clips mute is still enabled.' if self.mute_music_all.isChecked() else ''))
+        self.project_changed()
     def clip_sound(self,checked):
         if checked: self.video_sound.setChecked(True)
         for i in range(self.files.count()):
@@ -380,7 +391,7 @@ class Window(ProjectMixin,Q.QWidget):
                     item.setFlags(item.flags() | QtCore.Qt.ItemIsUserCheckable)
                     item.setCheckState(QtCore.Qt.Unchecked if p in self.muted_paths else QtCore.Qt.Checked)
                     item.setToolTip(p+'\nChecked: keep this video’s sound. Unchecked: mute clip sound.')
-                self.files.addItem(item); existing.add(p)
+                mark_clip(item,p in self.music_muted_paths);self.files.addItem(item); existing.add(p)
             elif Path(p).suffix.lower() in AUDIO:self.music_files.addItem(audio_item(p,self.duration(p)))
             else: unsupported.append(Path(p).name)
         self.musiclabel();self.schedule_timing()
@@ -405,7 +416,7 @@ class Window(ProjectMixin,Q.QWidget):
         num,den=map(int,self.aspect.currentText().split(':')); eye_w=2*round(h*num/den/2); w=eye_w*2
         output=str(Path(item_path(self.files.item(0))).parent/'Stereo Slideshows') if self.source.isChecked() else self.out.text()
         self.actual_output=output
-        cfg=dict(playlist=self.playlist(),end_mode_index=self.end_mode.currentIndex(),end_mode='music' if self.end_mode.currentIndex()==1 else 'visuals',fit_music=self.fit_music.isChecked(),depth_layers=self.layers.isChecked(),layer_strength=self.layer_strength.currentIndex(),captions=self.captions,captions_enabled=self.captions_enabled.isChecked(),caption_front=self.caption_front,muted_videos=[item_path(self.files.item(i)) for i in range(self.files.count()) if Path(item_path(self.files.item(i))).suffix.lower() in VIDEO_EXT and self.files.item(i).checkState()==QtCore.Qt.Unchecked],closing_fade=self.closing.value(),video_half=self.video_half.isChecked(),video_cross=self.video_cross.isChecked(),video_sound=self.video_sound.isChecked(),motion_style=['Closer zoom and side drift','Gentle'][self.animation.currentIndex()],background_style_v6=self.backdrop.currentText(),eye_aspect=self.aspect.currentText(),background_style=self.backdrop.currentText(),drift=[0,.0015,.003][self.drift.currentIndex()],drift_choice_v4=self.drift.currentIndex(),width=w,height=h,fps=30,seconds=self.sec.value(),seconds_v3=self.manual_seconds if self.fit_music.isChecked() else self.sec.value(),pause=self.pause.value(),title_seconds=self.title_sec.value(),title=self.title.text(),title_motion=self.motion.currentText(),background=self.bg,text_color=self.fg,cross=self.cross.isChecked(),sbs=self.sbs.isChecked(),youtube=self.yt.isChecked(),youtube_v4=self.yt.isChecked(),source_output=self.source.isChecked(),anaglyph=self.ana.isChecked(),audio=self.audio,output=self.out.text(),resolution=self.res.currentIndex())
+        cfg=dict(playlist=self.playlist(),end_mode_index=self.end_mode.currentIndex(),end_mode='music' if self.end_mode.currentIndex()==1 else 'visuals',fit_music=self.fit_music.isChecked(),depth_layers=self.layers.isChecked(),layer_strength=self.layer_strength.currentIndex(),mute_music_all=self.mute_music_all.isChecked(),music_muted_videos=[item_path(self.files.item(i)) for i in range(self.files.count()) if is_music_muted(self.files.item(i))],captions=self.captions,captions_enabled=self.captions_enabled.isChecked(),caption_front=self.caption_front,muted_videos=[item_path(self.files.item(i)) for i in range(self.files.count()) if Path(item_path(self.files.item(i))).suffix.lower() in VIDEO_EXT and self.files.item(i).checkState()==QtCore.Qt.Unchecked],closing_fade=self.closing.value(),video_half=self.video_half.isChecked(),video_cross=self.video_cross.isChecked(),video_sound=self.video_sound.isChecked(),motion_style=['Closer zoom and side drift','Gentle'][self.animation.currentIndex()],background_style_v6=self.backdrop.currentText(),eye_aspect=self.aspect.currentText(),background_style=self.backdrop.currentText(),drift=[0,.0015,.003][self.drift.currentIndex()],drift_choice_v4=self.drift.currentIndex(),width=w,height=h,fps=30,seconds=self.sec.value(),seconds_v3=self.manual_seconds if self.fit_music.isChecked() else self.sec.value(),pause=self.pause.value(),title_seconds=self.title_sec.value(),title=self.title.text(),title_motion=self.motion.currentText(),background=self.bg,text_color=self.fg,cross=self.cross.isChecked(),sbs=self.sbs.isChecked(),youtube=self.yt.isChecked(),youtube_v4=self.yt.isChecked(),source_output=self.source.isChecked(),anaglyph=self.ana.isChecked(),audio=self.audio,output=self.out.text(),resolution=self.res.currentIndex())
         if cfg['end_mode']=='music' or cfg['fit_music']:
             plan,message=self.preview_for([item_path(self.files.item(i)) for i in range(self.files.count())],self.playlist(),cfg)
             if plan is None:
@@ -417,7 +428,7 @@ class Window(ProjectMixin,Q.QWidget):
             ph=270;pw=4*round(ph*num/den/2)
             cfg.update(width=pw,height=ph,fps=15,sbs=not preview_anaglyph,anaglyph=preview_anaglyph,youtube=False,preview=True)
         else:
-            SETTINGS.parent.mkdir(parents=True,exist_ok=True);SETTINGS.write_text(json.dumps(cfg,indent=2));self.muted_paths=set(cfg['muted_videos'])
+            SETTINGS.parent.mkdir(parents=True,exist_ok=True);SETTINGS.write_text(json.dumps(cfg,indent=2));self.muted_paths=set(cfg['muted_videos']);self.music_muted_paths=set(cfg['music_muted_videos'])
             self.render_title=cfg['title']
         self.preview_job=preview
         self.worker=Worker([item_path(self.files.item(i)) for i in range(self.files.count())],self.playlist(),output,cfg)

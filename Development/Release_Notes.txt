@@ -1,3 +1,9 @@
+v0.36 — Fully mute playlist music during video clips
+- Music playlist checkbox mutes background music during every video clip.
+- Step 1 buttons mute/restore background music for selected video clips, with visible row markers.
+- Clip sound remains independent; individual settings survive global override and portable projects.
+- Preview/final exports use sample-based playlist mute gates. Update guide and hosted audio regression checks.
+
 v0.35 — Apps menu
 - Add InjectZ, Ted’s Video Tool, StereoMask for Mac and VM ReSizer links, matching the InjectZ Apps menu.
 - Launch installed apps; missing apps offer Download from GitHub, Navigate to it (remembered) and What is this app?

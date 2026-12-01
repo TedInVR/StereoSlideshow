@@ -347,6 +347,7 @@ def render(images,audio,out,cfg,progress,cancel):
             progress(86,'Adding music and video sound')
             with_music=Path(td)/'with_music.mp4'
             acmd=[ff,'-hide_banner','-loglevel','error','-nostats','-y','-i',str(master)]
+            from audio_mute import playlist_mute_filter
             filters=[];labels=[];idx=1
             if playlist:
                 if cfg.get('end_mode','visuals')!='music' and not cfg.get('fit_music',False):acmd+=['-stream_loop','-1']
@@ -354,7 +355,7 @@ def render(images,audio,out,cfg,progress,cancel):
                 level='1'
                 for item in audible:
                     level=f"if(between(t,{item['start']/fps},{(item['start']+item['frames'])/fps}),0.25,{level})"
-                filters.append(f"[{idx}:a:0]asetpts=PTS-STARTPTS,atrim=duration={total},volume='{level}':eval=frame,afade=t=in:st=0:d=1.5[a{idx}]")
+                filters.append(f"[{idx}:a:0]asetpts=PTS-STARTPTS,atrim=duration={total},volume='{level}':eval=frame{playlist_mute_filter(items,cfg,fps)},afade=t=in:st=0:d=1.5[a{idx}]")
                 labels.append(f'[a{idx}]');idx+=1
             for item in audible:
                 acmd+=['-i',item['path']]

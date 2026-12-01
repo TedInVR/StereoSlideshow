@@ -1,4 +1,5 @@
 from pathlib import Path
+from clip_music import mark_clip
 import threading
 from PySide6 import QtCore,QtWidgets as Q
 from engine import VIDEO_EXT,video_info,music_duration,Cancelled
@@ -84,7 +85,7 @@ class Organizer(Q.QDialog):
             elif ext in IMAGE|VIDEO_EXT and path not in existing:
                 item=Q.QListWidgetItem(Path(path).name);item.setData(QtCore.Qt.UserRole,path);item.setToolTip(path)
                 if ext in VIDEO_EXT:item.setFlags(item.flags()|QtCore.Qt.ItemIsUserCheckable);item.setCheckState(QtCore.Qt.Unchecked if path in self.main.muted_paths else QtCore.Qt.Checked)
-                self.content.addItem(item);existing.add(path)
+                mark_clip(item,path in self.main.music_muted_paths);self.content.addItem(item);existing.add(path)
         self.main.queue_probe(paths(self.content)+paths(self.music));self.refresh_durations()
     def refresh_durations(self,*args):
         total=0;pending=False

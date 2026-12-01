@@ -28,6 +28,7 @@ def read_project(file):
     missing=[]
     for item in data['media']+data['music']:
         if not isinstance(item,dict) or not isinstance(item.get('path'),str):raise ProjectError('The project contains an invalid media entry.')
+        if not isinstance(item.get('mute_music',False),bool):raise ProjectError('The background music setting is invalid.')
         path=_asset(file.parent,item['path']);item['resolved']=str(path)
         if not path.is_file():missing.append(path.name)
     if missing:raise ProjectError('Project media is missing: '+', '.join(missing[:8])+'. Restore the project’s Media folder before opening it.')
@@ -75,7 +76,7 @@ def save_project(file,snapshot,cancel=None,progress=lambda *args:None):
                     temporary.replace(target)
                 finally:temporary.unlink(missing_ok=True)
         mapping[source]={'path':str(target.relative_to(root)),'source':source,'stamp':[before.st_size,before.st_mtime_ns]}
-    media=[dict(mapping[item['path']],sound=item.get('sound',True)) for item in snapshot['media']]
+    media=[dict(mapping[item['path']],sound=item.get('sound',True),mute_music=item.get('mute_music',False)) for item in snapshot['media']]
     music=[dict(mapping[source]) for source in snapshot['music']]
     captions={mapping[source]['path']:caption for source,caption in snapshot.get('captions',{}).items() if source in mapping}
     data=dict(format=FORMAT,version=1,settings=snapshot['settings'],media=media,music=music,captions=captions)
