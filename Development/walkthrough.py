@@ -33,6 +33,7 @@ class Walkthrough(Q.QWizard):
         self.controls={}
         page,body=self.add_step('1 of 6 — What would you like to make?','Choose your finished video formats. You can go Back to revise any choice.')
         self.clone_check(body,'sbs','Full-SBS MP4 — normal proportions for local viewing')
+        self.clone_check(body,'pad_xbp','Pad 4:3 to 16:9 for XBP')
         self.clone_check(body,'ana','Red/cyan anaglyph MP4')
         self.clone_check(body,'yt','Extra YouTube compatibility MKV — may look squeezed locally')
         body.addRow(Q.QLabel('The existing injector settings are kept for the optional YouTube copy.'))
@@ -157,7 +158,8 @@ class Walkthrough(Q.QWizard):
         paths=[path_of(self.media.item(i)) for i in range(self.media.count())]
         folder=str(Path(paths[0]).parent/'Stereo Slideshows') if paths and self.controls['source'].isChecked() else self.output.text()
         formats=[self.controls[n].text() for n in ['sbs','ana','yt'] if self.controls[n].isChecked()]
-        lines=['OUTPUTS: '+', '.join(formats),'SAVE TO: '+folder,'MUSIC: '+(' → '.join(Path(path).name for path in audio_paths(self.playlist)) or 'none'),f"MANUAL PHOTO SETTING: {self.controls['sec'].value():g} seconds (unused when automatic fit is enabled).",f"FRAME: {self.controls['aspect'].currentText()} per eye; {self.controls['res'].currentText()}",f"CLOSING FADE: {self.controls['closing'].value():g} seconds",'TITLE: '+(self.controls['title'].text() or 'none'),'ANIMATION: '+self.controls['animation'].currentText(),'BACKGROUND: '+self.controls['backdrop'].currentText(),'3D LAYERS: '+(self.controls['layer_strength'].currentText() if self.controls['layers'].isChecked() else 'off'),'VIDEO INPUT: '+('half-SBS' if self.controls['video_half'].isChecked() else 'full-SBS')+(' / right eye first' if self.controls['video_cross'].isChecked() else ' / left eye first'),'','ORDER:']
+        lines=['XBP PADDING: '+('on (4:3 Full-SBS MP4 only)' if self.controls['pad_xbp'].isChecked() else 'off')]
+        lines+=['OUTPUTS: '+', '.join(formats),'SAVE TO: '+folder,'MUSIC: '+(' → '.join(Path(path).name for path in audio_paths(self.playlist)) or 'none'),f"MANUAL PHOTO SETTING: {self.controls['sec'].value():g} seconds (unused when automatic fit is enabled).",f"FRAME: {self.controls['aspect'].currentText()} per eye; {self.controls['res'].currentText()}",f"CLOSING FADE: {self.controls['closing'].value():g} seconds",'TITLE: '+(self.controls['title'].text() or 'none'),'ANIMATION: '+self.controls['animation'].currentText(),'BACKGROUND: '+self.controls['backdrop'].currentText(),'3D LAYERS: '+(self.controls['layer_strength'].currentText() if self.controls['layers'].isChecked() else 'off'),'VIDEO INPUT: '+('half-SBS' if self.controls['video_half'].isChecked() else 'full-SBS')+(' / right eye first' if self.controls['video_cross'].isChecked() else ' / left eye first'),'','ORDER:']
         for i,path in enumerate(paths):
             video=Path(path).suffix.lower() in VIDEO_EXT;item=self.media.item(i)
             sound=' — sound on' if video and self.controls['video_sound'].isChecked() and item.checkState()==QtCore.Qt.Checked else ' — muted' if video else ''

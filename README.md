@@ -255,3 +255,5 @@ Open InjectZ, Ted’s Video Tool, StereoMask for Mac and VM ReSizer from Apps. M
 
 ### v0.36: playlist muting during clips
 Fully mute background music during all video clips from Music playlist, or select clips in Step 1 and mute/restore their background music. Clip audio stays independent; choices are preserved in saved projects. See the User Guide.
+
+Full-SBS export includes **Pad 4:3 to 16:9 for XBP**: preserve 4:3 composition with black bars per eye for Xreal Beam Pro, producing one normal MP4.

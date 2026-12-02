@@ -1,3 +1,9 @@
+v0.37 — Xreal Beam Pro output compatibility
+- Add “Pad 4:3 to 16:9 for XBP” to Export and Save and the guided walkthrough.
+- Pad each eye separately in the normal Full-SBS MP4; no extra output copy.
+- New sessions default on; older saved projects retain native output until enabled.
+- Preserve 4:3 composition, audio, and other export formats.
+
 v0.36 — Fully mute playlist music during video clips
 - Music playlist checkbox mutes background music during every video clip.
 - Step 1 buttons mute/restore background music for selected video clips, with visible row markers.

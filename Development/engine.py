@@ -371,7 +371,13 @@ def render(images,audio,out,cfg,progress,cancel):
         if cfg['sbs']:
             progress(87,'Saving undistorted full-SBS video')
             dest=targets['sbs']
-            shutil.copyfile(master,dest); results.append(str(dest))
+            from xbp_padding import export_filter
+            padding=export_filter(w,h,cfg)
+            if padding:
+                progress(87,'Padding each 4:3 eye to 16:9 for XBP')
+                run([ff,'-y','-i',str(master),'-filter_complex',padding,'-map','[xbp]','-map','0:a?','-c:v','libx264','-preset','veryfast','-crf','18','-pix_fmt','yuv420p','-c:a','copy','-movflags','+faststart',str(dest)],cancel)
+            else:shutil.copyfile(master,dest)
+            results.append(str(dest))
         if cfg.get('youtube',False):
             progress(88,'Applying YouTube metadata'); dest=targets['youtube']; part=Path(td)/'tagged.mkv'
             run([ff,'-y','-i',str(master),'-c','copy','-aspect',cfg.get('eye_aspect','16:9'),'-metadata:s:v:0','stereo_mode=1',str(part)],cancel)

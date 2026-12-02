@@ -9,7 +9,7 @@ from organizer import audio_item
 from clip_music import mark_clip,is_music_muted
 from project_bundle import EXT,ProjectCancelled,ProjectError,read_project,save_project,new_project_path
 
-CONTROLS=['mute_music_all','title','sec','end_mode','fit_music','animation','drift','closing','pause','title_sec','motion','res','aspect','backdrop','layers','layer_strength','cross','video_half','video_cross','video_sound','sbs','ana','yt','out','source']
+CONTROLS=['mute_music_all','title','sec','end_mode','fit_music','animation','drift','closing','pause','title_sec','motion','res','aspect','backdrop','layers','layer_strength','cross','video_half','video_cross','video_sound','sbs','pad_xbp','ana','yt','out','source']
 class ProjectWorker(QtCore.QThread):
     progress=QtCore.Signal(int,int,str);done=QtCore.Signal(str);failed=QtCore.Signal(str)
     def __init__(self,path,snapshot,parent):
@@ -97,7 +97,7 @@ class ProjectMixin:
         return False
     def validate_project_settings(self,settings):
         for name in CONTROLS:
-            if name=='mute_music_all' and name not in settings:continue
+            if name in {'mute_music_all','pad_xbp'} and name not in settings:continue
             if name not in settings:raise ProjectError('The project is missing settings: '+name)
             widget=getattr(self,name);value=settings.get(name,False)
             if isinstance(widget,Q.QCheckBox):valid=isinstance(value,bool)
