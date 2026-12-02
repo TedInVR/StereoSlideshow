@@ -1,17 +1,16 @@
 {
-  "version": "0.37",
+  "version": "0.38",
   "sha256": {
-    ".github/workflows/music-mute.yml": "80354b6b9bf2b119c63ac5ba3a99a5f3a06042898a8c1668ad8afd2272938726",
     ".gitignore": "2d38dd32b2d056dcb19534b486718bc3ad0f3024e76c97d6dcad2553a5dc16e4",
     "Development/Artwork/Design_Notes.txt": "bad82e1a635eda5b7a7de16dde285846fa6b79efbfc9d49f53555c91d3cfa1fc",
     "Development/Artwork/StereoSlideshow_Source.png": "b634597f3bd76d4455353d74576dbfc8a828c2ff551db1af38066776bea40e5f",
     "Development/Install-Windows.cmd": "9617a6b079bffc439dec7e1a5e2cf93e58f6a21a5355816351e32036c5e65ffd",
-    "Development/Release_Notes.txt": "86c95e50f1371ffb0d32b69d6428458d4303a2a6abf77eb8d2f846adf44ddb0f",
-    "Development/User_Guide.html": "14a44be8c6ea20382903f64b13fd99a73e73539be1cfe89d4e30e35313f70f31",
+    "Development/Release_Notes.txt": "d429fae5975e928549fa8456efc6127960827bee4b9f8def237becd966cd8317",
+    "Development/User_Guide.html": "a04d05ec2ec25e459fe0b0acf6cd6190f2b26b20a239fe53ff784edfc8d13645",
     "Development/WINDOWS_README.md": "a8caf5c6d6f30584d692abe847619513dd99479f2e502d2d483349b82d40f8b3",
     "Development/app.py": "938583f503b78a42473059fabff27b2bbbd947f7093f2cf18af854306440bade",
     "Development/app_bootstrap.py": "78600386954eb8036aa17c654537a2e2f1a1d84fecee66eccb862c0dc480614e",
-    "Development/app_paths.py": "f1e08a22475a03bb0ecd6ff9164d51a092c2ed5cb77b926204c8829a7cc47e87",
+    "Development/app_paths.py": "f9c4c896a436c8e5f5027e8291beb5bcc33841918b57f75c7ad77a8302a61c6d",
     "Development/audio_mute.py": "808a2f9cc307fa2229cf6c2731398c89bf432af0d6e138285d9f99747f14895b",
     "Development/audio_workbench.py": "44f909b04ad1c81ad7734baedbe9055929a7dbe471dfb18b65e82430ffbf3de6",
     "Development/automatic_updates.py": "8a9792e4a230a0b49dac8e595ccb87a82093ef3a3a753be5bd8a3e82ace1e9be",
@@ -55,7 +54,7 @@
     "Stereo Slideshow.app/Contents/MacOS/launch": "7d3deaf753888f812f811a959145a57768a2604ea29ed07c7f001c1ce37ad342",
     "Stereo Slideshow.app/Contents/Resources/StereoSlideshow.icns": "a8164287271a007b258b80accc5f04a0bb3ea7df2f936db9ff8a5bae74738b83",
     "Stereo Slideshow.app/Contents/Resources/StereoSlideshow.png": "d7bd262847a5953013e366355edccc26550ef970d61831e3d12204373972db66",
-    "project.json": "b66369cb02f40d67d7fe549b6bd8c12185c68a664bf2b4d6eca2c9c5d0280c61",
+    "project.json": "07a9f645734c12319bb696735fd7471d121e2e11a44a397ed9965b6ae6bc8f30",
     "tests/test_audio_workbench.py": "61623499991fdfb0910791c48a6470c71dec83e4658bf01a5f23c1e006d28fd3",
     "tests/test_audio_workbench_ui.py": "4f69e43c17b5d4031eea0c740de43a13df276f00412b50b967ec464213115165",
     "tests/test_automatic_updates.py": "e0215ad1a51898a8bc849d39bd7528f7d4ebd152113a36243ce4a330db40be77",
@@ -89,6 +88,7 @@
     "tests/test_youtube_setup.py": "34218e018a0cb5b3d51ea6dd6d5416f924b591bb38a6ce81cbf292c31674dcc3",
     "tests/test_youtube_ui.py": "60a9cb94b18ed467c0a36662c855a622a8fd36e29ea687e1cbecc4686a7ad2d4",
     "tests/test_youtube_upload.py": "378ff1ed0979db83def405d8199e96dd0fcbcea8da7906a4b2a85a24e143256e",
-    "tools/package_release.py": "b8a3f3b736bc6734a3f797524f188743236381ed94d1c9a19641a2ce9c750c8d"
+    "tools/ci/music-mute-reference.yml": "80354b6b9bf2b119c63ac5ba3a99a5f3a06042898a8c1668ad8afd2272938726",
+    "tools/package_release.py": "49bcf6d2d6d3e05086f07f47a8dedb8d984d02bfb96dd4253ee0071596158bdf"
   }
 }

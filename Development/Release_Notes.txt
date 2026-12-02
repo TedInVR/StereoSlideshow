@@ -1,3 +1,8 @@
+v0.38 — Restore updates from v0.35
+- Remove the GitHub workflow folder from the downloadable source archive so installed updaters accept it.
+- Verify actual repository archive paths against the installed updater rules before packaging.
+- Includes the video music muting and XBP padding additions from v0.36–0.37.
+
 v0.37 — Xreal Beam Pro output compatibility
 - Add “Pad 4:3 to 16:9 for XBP” to Export and Save and the guided walkthrough.
 - Pad each eye separately in the normal Full-SBS MP4; no extra output copy.
